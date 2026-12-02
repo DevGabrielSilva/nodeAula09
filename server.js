@@ -52,7 +52,7 @@ app.post("/api/cadastrar", async (req,res) =>{
 })
 
 // ROTA DE LOGIN (POST)
-app.post("/apin/login", async (req,res) =>{
+app.post("/api/login", async (req,res) =>{
     const email = req.body.email;
     const senha = req.body.senha;
 
@@ -79,4 +79,29 @@ app.post("/apin/login", async (req,res) =>{
     } catch (erro) {
        res.status(500).json({mensagem: "Erro no servidor ao tentar logar"})
     }
+})
+
+app.put("/api/redefinir", async (req, res) =>{
+    const email = req.body.email;
+    const novaSenha = req.body.novaSenha;
+
+    if (!email || !novaSenha){
+        return res.status(400).json({
+            mensagem: "Informe o email e a nova senha"
+        })
+    }
+
+
+try {
+    const sql = "UPDATE usuario SET senha = ? WHERE email = ?";
+    const [resultado] = await conexao.query(sql, [novaSenha, email]);
+
+    if(resultado.affectedRows === 0){
+        return res.status(404).json({mensagem: "email não encontrado"})
+    }
+    res.status(200).json({mensagem: "Senha atualizada com sucesso"})
+} catch (erro) {
+    res.status(500).json({mensagem:"Erro ao atualizar a senha"})
+}
+
 })

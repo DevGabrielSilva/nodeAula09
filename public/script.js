@@ -1,6 +1,7 @@
 const formCadastro = document.getElementById("form-cadastro");
 const formLogin = document.getElementById("form-login");
 const textoMensagem = document.getElementById("mensagem");
+const formEsqueceu = document.getElementById("form-esqueceu")
 
 // Lógica da tela de cadastro
 if(formCadastro){
@@ -58,4 +59,30 @@ if(formLogin){
         textoMensagem.style.color = "red";
     } 
    })
+}
+
+if(formEsqueceu){
+    formEsqueceu.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const email = document.getElementById("e-mail-recuperacao").value;
+        const novaSenha = document.getElementById("nova-senha").value;
+
+        const resposta = await fetch("/api/redefinir", {
+            method: "PUT",
+            headers:{"Content-type": "application/json"},
+            body: JSON.stringify({email: email, novaSenha: novaSenha})
+        })
+
+        const dados = await resposta.json();
+        textoMensagem.textContent = dados.mensagem;
+
+        if(resposta.ok){
+            textoMensagem.style.color = "green";
+            formEsqueceu.reset();
+        }
+        else{
+            textoMensagem.style.color = "red";
+        }
+    })
 }
